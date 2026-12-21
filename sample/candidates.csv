@@ -1,0 +1,8 @@
+First Name;Last Name;Email;Country;Application Date;YOE;Seniority;Technology;Code Challenge Score;Technical Interview Score
+A;One;a@example.org;Brazil;2018-01-08;4;Mid-Level;Python;7;7
+B;Two;b@example.org;Colombia;2019-03-02;6;Senior;SQL;6;10
+C;Three;c@example.org;Ecuador;2020-02-08;2;Junior;Python;9;6
+D;Four;d@example.org;United States of America;2021-05-10;7;Senior;DevOps;8;9
+E;Five;e@example.org;Canada;2022-04-11;1;Junior;SQL;10;10
+F;Six;f@example.org;Brazil;2022-05-15;2;Junior;Python;;9
+A;One;a@example.org;Brazil;2018-01-08;4;Mid-Level;Python;7;7
