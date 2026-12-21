@@ -5,3 +5,4 @@ __pycache__/
 !sample/candidates.csv
 .databricks/
 !results/*.csv
+!data/candidates_50000.csv

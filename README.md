@@ -4,6 +4,62 @@
 
 A Databricks lakehouse project by Nikesh Tiwari. The dashboard compares hiring across technologies, seniority levels, countries and application years. In this mock dataset, a hire means **both** the coding and interview scores reached 7. An applicant with scores of 10 and 6 falls short even though the average is 8.
 
+## Start here
+
+**[Download the 50,000-row CSV](https://github.com/Nikesh1630/databricks-candidate-recruitment-analytics/raw/refs/heads/main/data/candidates_50000.csv)** · **[Download the entire project as a ZIP](https://github.com/Nikesh1630/databricks-candidate-recruitment-analytics/archive/refs/heads/main.zip)**
+
+| What you want | File to use |
+|---|---|
+| Explore the data or recreate the dashboard | [data/candidates_50000.csv](data/candidates_50000.csv) — 50,000 synthetic applications, about 4 MB |
+| See the verified totals without running code | [results/](results/) — four small tables calculated from the original mock data |
+| Test duplicates and missing scores | [sample/candidates.csv](sample/candidates.csv) — seven rows for testing only |
+
+The full CSV is ready to use. It reproduces the original KPIs and four chart breakdowns by design. Names, emails, individual scores and dates are fictional. Countries outside the four displayed series are grouped as Other. Avoid drawing conclusions about other relationships, such as how experience affects hiring, from these simulated records.
+
+### Open the data on your laptop
+
+1. Click **Download the 50,000-row CSV** above. If the browser displays text, save the page as `candidates_50000.csv`. You can also open the file on GitHub and click **Download raw file**.
+2. Open the file from your Downloads folder in Excel or another spreadsheet app. If all values appear in one column, use **Data → From Text/CSV** in Excel and choose comma as the delimiter.
+3. Expect ten columns and 50,000 data rows plus a header. Filter both score columns to values greater than or equal to 7 to see the 6,698 qualifying applications.
+
+### Verify the results locally
+
+Download the **entire project ZIP**, extract it and open the folder containing this README. You need Python 3.9 or newer. No additional packages or cloud accounts are required for these checks.
+
+**Windows** — open the extracted folder in File Explorer, type `powershell` in the address bar and press Enter. Run the following command.
+
+```powershell
+py tests/verify_original.py data/candidates_50000.csv --demo
+```
+
+**macOS or Linux** — open a terminal in the extracted folder and run the following command.
+
+```sh
+python3 tests/verify_original.py data/candidates_50000.csv --demo
+```
+
+If your Python command is `python`, substitute it for `py` or `python3`. A successful run prints the following output.
+
+```text
+50000 records, 6698 hires, 2018-01-01 through 2022-07-04
+year matched
+technology matched
+seniority matched
+country_by_year matched
+```
+
+### Run the pipeline in Databricks
+
+1. Use a workspace with Unity Catalog, a SQL warehouse and permission to create a volume, streaming tables and materialized views. Choose a dedicated catalog and schema. In the Python and SQL files replace `workspace.default` and the matching `/Volumes/workspace/default/` path with your own values if needed.
+2. In Catalog, create a new managed volume called `raw_candidates`. Upload **only** `data/candidates_50000.csv` directly into the volume. Keep the default comma delimiter. Mixing both CSVs changes the totals.
+3. Under Jobs & Pipelines, create a triggered ETL pipeline targeting your chosen catalog and schema. Add [my_transformation.py](transformations/my_transformation.py) as its Python source and run the pipeline. Check that Bronze, Silver and Gold complete successfully.
+4. In the SQL editor, run [recruitment_validation.sql](sql/recruitment_validation.sql). Expect 50,000 records, 6,698 hires, 43,302 non-hires, zero unknowns and a rounded rate of 13.4%.
+5. Follow the [dashboard setup guide](dashboard/README.md) to build the counters and four charts using the two SQL files. Compare the output with the screenshots and verified totals below.
+
+### Optional developer checks
+
+Run `python tests/check_sample.py` for the seven-row test. After removing one duplicate it returns three hires, two non-hires and one unknown. Run `python scripts/generate_demo.py` only to regenerate a separate copy called `demo_50000.csv` at the project root. It refuses to overwrite an existing copy.
+
 ![Recruitment KPIs and hiring by technology and application year](dashboard/overview.jpg)
 
 ## Explore the verified results
@@ -20,21 +76,6 @@ A Databricks lakehouse project by Nikesh Tiwari. The dashboard compares hiring a
 
 The original data ends on July 4, 2022. Compare that partial year with care. The four-country filter applies only to the country chart.
 
-## Reproduce the dashboard totals
-
-Run these commands from the repository root with Python 3.9+ and no additional packages.
-
-```sh
-python scripts/generate_demo.py
-python tests/verify_original.py demo_50000.csv --demo
-```
-
-The generator creates 50,000 fictional applications from the published chart counts. It preserves the three KPIs and four chart breakdowns by design. It groups countries outside the four displayed series as Other. Dates, scores and relationships between dimensions are simulated. Use this file for dashboard demos only. The generator refuses to overwrite an existing file.
-
-For a full-size Databricks demo, use only `demo_50000.csv` in a fresh volume and pipeline instead of the seven-row test below. Expect 6,698 qualifying and 43,302 nonqualifying records. Keep the two inputs separate.
-
-To compare a private copy of the original source against the aggregates, run `python tests/verify_original.py /path/to/candidates.csv` locally. The repository excludes individual source records.
-
 ## How the numbers are built
 
 ```mermaid
@@ -49,14 +90,6 @@ flowchart LR
 The [PySpark pipeline](transformations/my_transformation.py) reads comma-separated demo files by default. For the original semicolon-separated input, set the pipeline configuration key `candidates.delimiter` to `;`. Bronze normalizes headers. Silver removes exact duplicate rows before cleaning strings and casting dates, experience and scores. Six expectations track email, date, experience, both scores and rescued data. Failures remain visible for review.
 
 Gold removes names and email, extracts the application year and month, and calculates a nullable hiring flag. The [validation query](sql/recruitment_validation.sql) divides hires by records with known outcomes. The original run reconciled to 6,698 qualifying, 43,302 nonqualifying and zero unknown. Counts represent deduplicated records. Multiple applications from one person can count separately.
-
-## Run the seven-row boundary test in Databricks
-
-1. Use a dedicated Unity Catalog schema with permission to create a volume, streaming tables and materialized views. Replace `workspace.default` in the Python and SQL files and the corresponding `/Volumes/workspace/default/` path if your catalog or schema differs.
-2. Create an empty managed volume named `raw_candidates`. Upload only [the synthetic CSV](sample/candidates.csv) directly into it.
-3. Create a triggered Lakeflow Spark Declarative Pipelines ETL pipeline targeting the same catalog and schema. Add the Python file in `transformations/` as pipeline source and run an update.
-4. Run [the validation query](sql/recruitment_validation.sql) in a SQL warehouse. The sample has seven rows, one duplicate and one missing score. Expect six Gold rows, three hires, two non-hires, one unknown and a 60% rate. The missing coding score intentionally triggers an expectation warning.
-5. Follow the [dashboard guide](dashboard/README.md) to recreate the charts. For a local check without Databricks, run `python3 tests/check_sample.py` from this directory.
 
 ## Implementation notes
 

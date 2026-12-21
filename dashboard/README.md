@@ -11,7 +11,7 @@ Use the detail dataset for all four charts. SUM(hired) counts qualifying records
 | Seniority | seniority | SUM(hired) | Vertical |
 | Country | application_year | SUM(hired) | Group by country, side by side |
 
-Apply the country filter only to the last chart. Include Brazil, Colombia, Ecuador and United States of America. Color by country. The synthetic Canadian record should count toward overall hires but stay out of this chart.
+Apply the country filter only to the last chart. Include Brazil, Colombia, Ecuador and United States of America. Color by country. In the seven-row test only, the Canadian record should count toward overall hires but stay out of this chart.
 
 ![Seniority breakdown and grouped country comparison](segments.jpg)
 
