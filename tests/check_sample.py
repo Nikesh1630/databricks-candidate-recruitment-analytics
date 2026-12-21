@@ -5,7 +5,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 with (root / "sample/candidates.csv").open(encoding="utf-8") as source:
-    rows = list(csv.reader(source, delimiter=";"))[1:]
+    rows = list(csv.reader(source))[1:]
 assert len(rows) == 7
 db = sqlite3.connect(":memory:")
 db.execute("CREATE TABLE scores (coding REAL, interview REAL)")

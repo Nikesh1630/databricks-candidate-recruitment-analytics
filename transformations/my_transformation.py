@@ -13,7 +13,7 @@ def bronze_candidates():
         .format("cloudFiles")
         .option("cloudFiles.format", "csv")
         .option("header", "true")
-        .option("delimiter", ";")
+        .option("delimiter", spark.conf.get("candidates.delimiter", ","))
         .load("/Volumes/workspace/default/raw_candidates/")
     )
     columns = [

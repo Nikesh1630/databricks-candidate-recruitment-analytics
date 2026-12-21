@@ -4,3 +4,4 @@ __pycache__/
 *.csv
 !sample/candidates.csv
 .databricks/
+!results/*.csv
